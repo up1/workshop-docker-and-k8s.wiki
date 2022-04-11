@@ -141,7 +141,7 @@ master   NotReady   control-plane,master   2m40s   v1.23.5
 master   Ready      control-plane,master   2m46s   v1.23.5
 ```
 
-## 4. Add of join worker node into cluster
+## 4. ทำการ join worker node เข้า cluster
 
 Copy from step 3
 ```
@@ -165,7 +165,7 @@ master   Ready    control-plane,master   5m22s   v1.23.5
 worker   Ready    <none>                 51s     v1.23.5
 ```
 
-## Step 5 :: Deploy from Master node
+## Step 5 :: Deploy ผ่าน Master node
 ```
 $kubectl apply -f https://k8s.io/examples/pods/simple-pod.yaml
 pod/nginx created
