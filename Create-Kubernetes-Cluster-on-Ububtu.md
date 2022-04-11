@@ -76,3 +76,53 @@ $kubectl --help
 $kubelet --help
 
 ```
+
+## 3. สร้าง Cluster และ Master node
+
+Initial Master node
+```
+$sudo kubeadm init --pod-network-cidr=10.244.0.0/16
+
+Your Kubernetes control-plane has initialized successfully!
+
+To start using your cluster, you need to run the following as a regular user:
+
+  mkdir -p $HOME/.kube
+  sudo cp -i /etc/kubernetes/admin.conf $HOME/.kube/config
+  sudo chown $(id -u):$(id -g) $HOME/.kube/config
+
+Alternatively, if you are the root user, you can run:
+
+  export KUBECONFIG=/etc/kubernetes/admin.conf
+
+You should now deploy a pod network to the cluster.
+Run "kubectl apply -f [podnetwork].yaml" with one of the options listed at:
+  https://kubernetes.io/docs/concepts/cluster-administration/addons/
+
+Then you can join any number of worker nodes by running the following on each as root:
+
+kubeadm join 159.223.87.252:6443 --token x5mnpi.zwuvvgi3uhheyhbi \
+	--discovery-token-ca-cert-hash sha256:c00b886e00f16eb7f0e947c1cf7ad4f6c7f4002cecf5f3b5a097c5295ba19b3e
+```
+
+Start cluster
+```
+$mkdir -p $HOME/.kube
+$sudo cp -i /etc/kubernetes/admin.conf $HOME/.kube/config
+$sudo chown $(id -u):$(id -g) $HOME/.kube/config
+```
+
+Install network for cluster
+```
+$kubectl apply -f https://raw.githubusercontent.com/coreos/flannel/master/Documentation/kube-flannel.yml  
+
+```
+
+Check node in cluster
+```
+$kubectl get nodes -w
+
+master   NotReady   control-plane,master   2m40s   v1.23.5
+...
+master   Ready      control-plane,master   2m46s   v1.23.5
+```
