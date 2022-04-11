@@ -112,10 +112,23 @@ $sudo cp -i /etc/kubernetes/admin.conf $HOME/.kube/config
 $sudo chown $(id -u):$(id -g) $HOME/.kube/config
 ```
 
-Install network for cluster
+Install Pods network for cluster
 ```
 $kubectl apply -f https://raw.githubusercontent.com/coreos/flannel/master/Documentation/kube-flannel.yml  
 
+$kubectl get pods --all-namespaces
+
+NAMESPACE     NAME                             READY   STATUS    RESTARTS   AGE
+kube-system   coredns-64897985d-jkhn7          1/1     Running   0          5m46s
+kube-system   coredns-64897985d-kj4vz          1/1     Running   0          5m46s
+kube-system   etcd-master                      1/1     Running   0          6m1s
+kube-system   kube-apiserver-master            1/1     Running   0          6m1s
+kube-system   kube-controller-manager-master   1/1     Running   0          6m3s
+kube-system   kube-flannel-ds-klcqs            1/1     Running   0          3m41s
+kube-system   kube-flannel-ds-r8mlm            1/1     Running   0          93s
+kube-system   kube-proxy-c88rk                 1/1     Running   0          5m47s
+kube-system   kube-proxy-jgblt                 1/1     Running   0          93s
+kube-system   kube-scheduler-master            1/1     Running   0          6m1s
 ```
 
 Check node in cluster
@@ -126,3 +139,39 @@ master   NotReady   control-plane,master   2m40s   v1.23.5
 ...
 master   Ready      control-plane,master   2m46s   v1.23.5
 ```
+
+## 4. Add of join worker node into cluster
+
+Copy from step 3
+```
+$kubeadm join 159.223.87.252:6443 --token x5mnpi.zwuvvgi3uhheyhbi \
+	--discovery-token-ca-cert-hash sha256:c00b886e00f16eb7f0e947c1cf7ad4f6c7f4002cecf5f3b5a097c5295ba19b3e
+
+
+This node has joined the cluster:
+* Certificate signing request was sent to apiserver and a response was received.
+* The Kubelet was informed of the new secure connection details.
+
+Run 'kubectl get nodes' on the control-plane to see this node join the cluster.
+```
+
+Check nodes in Master node
+```
+$kubectl get nodes
+
+NAME     STATUS   ROLES                  AGE     VERSION
+master   Ready    control-plane,master   5m22s   v1.23.5
+worker   Ready    <none>                 51s     v1.23.5
+```
+
+## Step 5 :: Deploy from Master node
+```
+$kubectl apply -f https://k8s.io/examples/pods/simple-pod.yaml
+pod/nginx created
+
+$kubectl get pods -o wide
+NAME    READY   STATUS    RESTARTS   AGE   IP           NODE     NOMINATED NODE   READINESS GATES
+nginx   1/1     Running   0          33s   10.244.1.2   worker   <none>           <none>
+```
+
+Ready to go next ...
